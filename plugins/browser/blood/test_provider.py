@@ -13,7 +13,8 @@ assert argv[-1].endswith("serve --cdp --port=9333") or argv[-3:] == ["serve", "-
 # A missing binary must raise, so Hermes falls back to local Chromium instead of hanging.
 os.environ["BLOOD_BROWSER_BIN"] = "/nonexistent/blood-browser"
 try:
-    p.BloodBrowserProvider().create_session("missing")
+    leaked = p.BloodBrowserProvider().create_session("missing")
+    p.BloodBrowserProvider().close_session(leaked["bb_session_id"])  # don't leave a server behind
     raise AssertionError("expected RuntimeError")
 except (RuntimeError, OSError):
     pass

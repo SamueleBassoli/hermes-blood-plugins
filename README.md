@@ -15,7 +15,7 @@ Everything runs on your machine. No account, no key, no monthly quota.
 
 | Your system | Read pages (`web_extract`) | Drive a browser (click, log in) |
 |---|---|---|
-| Linux (x64 / arm64) | yes | yes |
+| Linux (x64 / arm64) | yes (tested on x64) | yes (tested on x64) |
 | Windows, no WSL | yes (Windows build) | no, Hermes keeps Chromium |
 | Windows + WSL2 | yes (Windows build) | yes (Linux build inside WSL) |
 | macOS (Apple Silicon) | should work, **untested** | should work, **untested** |
@@ -48,7 +48,7 @@ Steps:
 4. Install the Blood binary with the matching script from scripts/ (on Windows + WSL: the
    Windows script for web_extract AND the Linux script inside WSL for the browser tool).
 5. Enable and select exactly as in README step 3.
-6. Run both test_provider.py files with the Hermes venv python (README step 4). Both must print "ok".
+6. Run both test_provider.py files with the Python Hermes uses (README step 4). Both must print "ok".
 7. Live check: read https://news.ycombinator.com with web_extract, and (if enabled) log in to
    https://quotes.toscrape.com/login with demo/demo using the browser tool.
 8. Delete the temp clone. Report: what you installed and where, what each test printed,
@@ -96,13 +96,24 @@ Search stays on your current search backend (e.g. DuckDuckGo): Blood only reads 
 
 ### 4. Check
 
+Run both tests with the Python that Hermes itself uses (it has Hermes on the import path).
+Each prints `ok`; the browser test starts and stops Blood once.
+
 ```bash
-cd <hermes-agent install>          # its venv has Hermes on the import path
-./venv/bin/python  $HERMES_HOME/plugins/web-blood/test_provider.py       # prints ok
-./venv/bin/python  $HERMES_HOME/plugins/browser-blood/test_provider.py   # prints ok, starts and stops Blood once
+# Installs with a venv folder (Windows: .\venv\Scripts\python.exe)
+cd <hermes-agent install>
+./venv/bin/python $HERMES_HOME/plugins/web-blood/test_provider.py
+./venv/bin/python $HERMES_HOME/plugins/browser-blood/test_provider.py
+
+# Newer Linux installs (no venv folder: Hermes ships its own Python in ~/.hermes/tools)
+A=~/.hermes/hermes-agent; PY=$(ls -d ~/.hermes/tools/python-*/bin/python3 | head -1)
+for t in web-blood browser-blood; do
+  $PY -I -c "import sys,runpy; sys.path.insert(0,'$A'); import hermes_bootstrap; runpy.run_path(sys.argv[1], run_name='__main__')" \
+      $HERMES_HOME/plugins/$t/test_provider.py
+done
 ```
 
-(Windows: `.\venv\Scripts\python.exe`.) Then ask Hermes to read a page and to log in to
+Then ask Hermes to read a page and to log in to
 `https://quotes.toscrape.com/login` (user `demo`, password `demo`).
 
 ## Rollback

@@ -34,8 +34,11 @@ _lock = threading.Lock()
 
 def host_binary() -> Optional[str]:
     """Linux/macOS: the blood-browser executable, or None."""
-    for candidate in (os.environ.get("BLOOD_BROWSER_BIN"), shutil.which("blood-browser"),
-                      str(Path(DEFAULT_BIN).expanduser())):
+    explicit = os.environ.get("BLOOD_BROWSER_BIN")
+    if explicit:  # an explicit choice wins, even when wrong: never silently run another binary
+        path = Path(explicit).expanduser()
+        return str(path) if path.is_file() else None
+    for candidate in (shutil.which("blood-browser"), str(Path(DEFAULT_BIN).expanduser())):
         if candidate and Path(candidate).expanduser().is_file():
             return str(Path(candidate).expanduser())
     return None
@@ -47,7 +50,10 @@ def serve_argv(port: int) -> list[str]:
         wsl_bin = os.environ.get("BLOOD_BROWSER_BIN", DEFAULT_BIN)
         # bash expands "~"; exec replaces bash so the server is the process we stop.
         return ["wsl.exe", "-e", "bash", "-c", f"exec {wsl_bin} {serve}"]
-    return [host_binary() or "blood-browser", *serve.split()]
+    exe = host_binary()
+    if not exe:
+        raise RuntimeError("blood-browser not found (set BLOOD_BROWSER_BIN or install it, see README)")
+    return [exe, *serve.split()]
 
 
 def free_port() -> int:
