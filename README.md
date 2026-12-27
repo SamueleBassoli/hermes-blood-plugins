@@ -96,22 +96,31 @@ Search stays on your current search backend (e.g. DuckDuckGo): Blood only reads 
 
 ### 4. Check
 
-Run both tests with the Python that Hermes itself uses (it has Hermes on the import path).
-Each prints `ok`; the browser test starts and stops Blood once.
+Run both tests with the Python that Hermes itself uses. Each prints `ok`; the browser test
+starts and stops Blood once. Recent Hermes installs (Linux and Windows) ship their own Python
+in `tools/` and have no `venv` folder:
 
 ```bash
-# Installs with a venv folder (Windows: .\venv\Scripts\python.exe)
-cd <hermes-agent install>
-./venv/bin/python $HERMES_HOME/plugins/web-blood/test_provider.py
-./venv/bin/python $HERMES_HOME/plugins/browser-blood/test_provider.py
-
-# Newer Linux installs (no venv folder: Hermes ships its own Python in ~/.hermes/tools)
-A=~/.hermes/hermes-agent; PY=$(ls -d ~/.hermes/tools/python-*/bin/python3 | head -1)
+# Linux / macOS
+A=~/.hermes/hermes-agent; PY=$(ls -d ~/.hermes/tools/python-*/bin/python3 | tail -1)
 for t in web-blood browser-blood; do
   $PY -I -c "import sys,runpy; sys.path.insert(0,'$A'); import hermes_bootstrap; runpy.run_path(sys.argv[1], run_name='__main__')" \
       $HERMES_HOME/plugins/$t/test_provider.py
 done
 ```
+
+```powershell
+# Windows (PowerShell). $HH = your HERMES_HOME, e.g. "$env:LOCALAPPDATA\hermes"
+$HH = "$env:LOCALAPPDATA\hermes"
+$A  = "$env:LOCALAPPDATA\hermes\hermes-agent"
+$PY = (Get-ChildItem "$env:LOCALAPPDATA\hermes\tools\python-*\python.exe" | Select-Object -Last 1).FullName
+foreach ($t in "web-blood", "browser-blood") {
+  & $PY -I -c "import sys,runpy; sys.path.insert(0, r'$A'); import hermes_bootstrap; runpy.run_path(sys.argv[1], run_name='__main__')" "$HH\plugins\$t\test_provider.py"
+}
+```
+
+Older installs that still have a `venv` folder inside the Hermes install can simply run
+`./venv/bin/python <test_provider.py>` (Windows: `.\venv\Scripts\python.exe`).
 
 Then ask Hermes to read a page and to log in to
 `https://quotes.toscrape.com/login` (user `demo`, password `demo`).
