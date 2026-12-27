@@ -1,0 +1,7 @@
+name: browser-blood
+version: 0.1.0
+description: "Local Blood Browser backend for browser_exec, started on demand (WSL2 on Windows). No key, no cloud."
+author: Samuele Bassoli (smb)
+kind: backend
+provides_browser_providers:
+  - blood
