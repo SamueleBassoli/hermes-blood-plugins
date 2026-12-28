@@ -8,7 +8,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))  # works whatever the f
 import provider as p  # noqa: E402
 
 argv = p.serve_argv(9333)
-assert argv[-1].endswith("serve --cdp --port=9333") or argv[-3:] == ["serve", "--cdp", "--port=9333"], argv
+assert argv[-1].endswith("serve --cdp --shared --port=9333") or argv[-4:] == ["serve", "--cdp", "--shared", "--port=9333"], argv
 
 # A missing binary must raise, so Hermes falls back to local Chromium instead of hanging.
 os.environ["BLOOD_BROWSER_BIN"] = "/nonexistent/blood-browser"
