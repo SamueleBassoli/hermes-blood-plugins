@@ -45,7 +45,10 @@ def host_binary() -> Optional[str]:
 
 
 def serve_argv(port: int) -> list[str]:
-    serve = f"serve --cdp --port={port}"
+    # --shared: Blood isolates each CDP client by default, so the vault supervisor (a second client)
+    # only saw its own about:blank and browser_vault failed with "Open the site's login page first".
+    # One browser per session: harness, supervisor and vault attach to the same pages.
+    serve = f"serve --cdp --shared --port={port}"
     if IS_WINDOWS:
         wsl_bin = os.environ.get("BLOOD_BROWSER_BIN", DEFAULT_BIN)
         # bash expands "~"; exec replaces bash so the server is the process we stop.
