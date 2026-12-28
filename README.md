@@ -94,6 +94,15 @@ hermes config set browser.cloud_provider blood
 
 Search stays on your current search backend (e.g. DuckDuckGo): Blood only reads pages.
 
+Optional, to keep page reading fully local: when the extract backend fails, Hermes by default
+sends the URL to free public cloud endpoints (Exa, Parallel, Firecrawl). Turn that off with:
+
+```bash
+hermes config set web.keyless_fallback false
+```
+
+The trade-off: a page Blood can't read returns an error instead of cloud-fetched text.
+
 ### 4. Check
 
 Run both tests with the Python that Hermes itself uses. Each prints `ok`; the browser test
@@ -132,6 +141,7 @@ hermes config set web.extract_backend ''
 hermes config set browser.cloud_provider local
 hermes plugins disable web-blood
 hermes plugins disable browser-blood
+hermes config set web.keyless_fallback true   # only if you turned it off
 ```
 
 ## Settings
