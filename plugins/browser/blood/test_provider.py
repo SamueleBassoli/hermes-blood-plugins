@@ -9,6 +9,8 @@ import provider as p  # noqa: E402
 
 argv = p.serve_argv(9333)
 assert argv[-1].endswith("serve --cdp --shared --port=9333") or argv[-4:] == ["serve", "--cdp", "--shared", "--port=9333"], argv
+# stop_server kills the WSL server by this same command line, so it must end the argv.
+assert " ".join(argv).endswith(p.serve_cmd(9333)), argv
 
 # A missing binary must raise, so Hermes falls back to local Chromium instead of hanging.
 os.environ["BLOOD_BROWSER_BIN"] = "/nonexistent/blood-browser"

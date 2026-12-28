@@ -44,11 +44,16 @@ def host_binary() -> Optional[str]:
     return None
 
 
-def serve_argv(port: int) -> list[str]:
+def serve_cmd(port: int) -> str:
+    """Server command line; stop_server matches it too, so start and stop can't drift apart."""
     # --shared: Blood isolates each CDP client by default, so the vault supervisor (a second client)
     # only saw its own about:blank and browser_vault failed with "Open the site's login page first".
     # One browser per session: harness, supervisor and vault attach to the same pages.
-    serve = f"serve --cdp --shared --port={port}"
+    return f"serve --cdp --shared --port={port}"
+
+
+def serve_argv(port: int) -> list[str]:
+    serve = serve_cmd(port)
     if IS_WINDOWS:
         wsl_bin = os.environ.get("BLOOD_BROWSER_BIN", DEFAULT_BIN)
         # bash expands "~"; exec replaces bash so the server is the process we stop.
@@ -79,7 +84,7 @@ def stop_server(session_id: str) -> None:
     if IS_WINDOWS and port.isdigit():
         # Killing wsl.exe does not always stop the Linux process, so stop it by its exact command line.
         try:
-            subprocess.run(["wsl.exe", "-e", "pkill", "-f", f"serve --cdp --port={port}$"],
+            subprocess.run(["wsl.exe", "-e", "pkill", "-f", f"{serve_cmd(int(port))}$"],
                            capture_output=True, timeout=15)
         except Exception as e:  # health: allow BLE001 -- cleanup must not raise
             logger.debug("blood: pkill in WSL failed for %s: %s", session_id, e)
